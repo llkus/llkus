@@ -47,7 +47,7 @@ def coletar():
     agora = dt.datetime.now(utc)
     commits = contrib = 0
     q = ("query($l:String!,$f:DateTime!,$t:DateTime!){user(login:$l){contributionsCollection(from:$f,to:$t)"
-         "{totalCommitContributions totalContributions}}}")
+         "{totalCommitContributions contributionCalendar{totalContributions}}}}")
     for ano in range(criado.year, agora.year + 1):
         de = max(criado, dt.datetime(ano, 1, 1, tzinfo=utc))
         ate = min(agora, dt.datetime(ano, 12, 31, 23, 59, 59, tzinfo=utc))
@@ -58,7 +58,7 @@ def coletar():
             raise SystemExit(f"GraphQL falhou: {r['errors']}")
         c = r["data"]["user"]["contributionsCollection"]
         commits += c["totalCommitContributions"]
-        contrib += c["totalContributions"]
+        contrib += c["contributionCalendar"]["totalContributions"]
     langs = collections.Counter()
     for rp in repos:
         if rp["fork"] or rp["name"] in IGNORAR:
